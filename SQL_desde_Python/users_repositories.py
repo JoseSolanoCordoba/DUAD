@@ -134,3 +134,51 @@ class UserRepository:
         except Exception as error:
             print("Error deleting a user from the database: ", error)
             return False
+
+    def create_table_fake_exercise(self):
+        try:
+            self.db_manager.execute_query(
+                "CREATE TABLE lyfter_car_rental.users (" \
+                "id SERIAL PRIMARY KEY, " \
+                "name VARCHAR(100) NOT NULL, " \
+                "email VARCHAR(150) UNIQUE NOT NULL," \
+                "username VARCHAR(50) UNIQUE NOT NULL," \
+                "password VARCHAR(255) NOT NULL," \
+                "birth_date DATE NOT NULL," \
+                "account_status VARCHAR(50) NOT NULL);", ())
+            print("Users table created successfully")
+
+            return True
+        except Exception as error:
+            print("Error creating table: ", error)
+            return False 
+        
+    def insert_users_with_fake(self, users):
+
+        query = """
+            INSERT INTO lyfter_car_rental.users
+            (name, email, username, password, birth_date, account_status)
+            VALUES (%s, %s, %s, %s, %s, %s)
+        """
+
+        values = [
+            (
+                user["name"],
+                user["email"],
+                user["username"],
+                user["password"],
+                user["birth_date"],
+                user["account_status"]
+            )
+            for user in users
+        ]
+        self.db_manager.execute_many(query, values)
+
+    def get_existing_ids(self):
+        user_ids = [
+            row[0] for row in self.db_manager.execute_query(
+                "SELECT id FROM lyfter_car_rental.users"
+            )
+        ]
+        return user_ids
+    

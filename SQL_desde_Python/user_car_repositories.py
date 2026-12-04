@@ -85,7 +85,9 @@ class UserCarRepository:
                 "UPDATE lyfter_car_rental.usercar SET rent_state = %s WHERE ID = %s",
                 *rents_tuple
             )
-            print("Car updated successfully")
+            car_id = self.get_by_id(rent_id).get("car_id")
+            self.cars_repo.update("available", car_id)
+            print("Rent updated successfully")
             return True
         except Exception as error:
             print("Error updating a car from the database: ", error)
@@ -111,7 +113,7 @@ class UserCarRepository:
             formatted_result = self._format_rents(results[0])
             return formatted_result
         except Exception as error:
-            print("Error getting a user from the database: ", error)
+            print("Error getting a rent from the database: ", error)
             return False
         
     def delete(self, id):
@@ -135,3 +137,41 @@ class UserCarRepository:
         except Exception as error:
             print("Error deleting a user from the database: ", error)
             return False
+
+
+    def create_table_fake_exercise(self):
+        try:
+            self.db_manager.execute_query(
+                "CREATE TABLE lyfter_car_rental.usercar (" \
+                "id SERIAL PRIMARY KEY," \
+                "user_id INTEGER NOT NULL," \
+                "car_id INTEGER NOT NULL," \
+                "rent_date DATE NOT NULL DEFAULT CURRENT_DATE," \
+                "rent_state VARCHAR(30) NOT NULL," \
+                "FOREIGN KEY (user_id) REFERENCES lyfter_car_rental.users(id)," \
+                "FOREIGN KEY (car_id) REFERENCES lyfter_car_rental.cars(id));", ())
+            print("UserCar table created successfully")
+
+            return True
+        except Exception as error:
+            print("Error creating table: ", error)
+            return False 
+        
+    def insert_rentals_with_fake(self, rentals):
+
+        query = """
+            INSERT INTO lyfter_car_rental.usercar
+            (user_id, car_id, rent_date, rent_state)
+            VALUES (%s, %s, %s, %s)
+        """
+
+        values = [
+            (
+                rental["user_id"],
+                rental["car_id"],
+                rental["rent_date"],
+                rental["rent_state"]
+            )
+            for rental in rentals
+        ]
+        self.db_manager.execute_many(query, values)

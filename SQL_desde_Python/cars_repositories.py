@@ -130,3 +130,46 @@ class CarRepository:
         except Exception as error:
             print("Error deleting a user from the database: ", error)
             return False
+
+    def create_table_fake_exercise(self):
+        try:
+            self.db_manager.execute_query(
+                "CREATE TABLE lyfter_car_rental.cars (" \
+                "id SERIAL PRIMARY KEY," \
+                "brand VARCHAR(100) NOT NULL," \
+                "model VARCHAR(100) NOT NULL," \
+                "manufacturing_year INTEGER NOT NULL," \
+                "status VARCHAR(50) NOT NULL);", ())
+            print("Cars table created successfully")
+
+            return True
+        except Exception as error:
+            print("Error creating table: ", error)
+            return False 
+        
+    def insert_cars_with_fake(self, cars):
+
+        query = """
+            INSERT INTO lyfter_car_rental.cars
+            (brand, model, manufacturing_year, status)
+            VALUES (%s, %s, %s, %s)
+        """
+
+        values = [
+            (
+                car["brand"],
+                car["model"],
+                car["manufacturing_year"],
+                car["status"]
+            )
+            for car in cars
+        ]
+        self.db_manager.execute_many(query, values)
+
+    def get_existing_ids(self):
+        car_ids = [
+            row[0] for row in self.db_manager.execute_query(
+                "SELECT id FROM lyfter_car_rental.cars"
+            )
+        ]
+        return car_ids

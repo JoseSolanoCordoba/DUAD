@@ -1,6 +1,4 @@
 import psycopg2
-import traceback
-
 
 class PgManager:
     def __init__(self, db_name, user, password, host, port=5432):
@@ -37,11 +35,24 @@ class PgManager:
         print("Connection closed")
 
     def execute_query(self, query, *args):
-        self.cursor.execute(query, args)
-        self.connection.commit()
+        try:
+            self.cursor.execute(query, args)
+            self.connection.commit()
         
-        # Revisamos si el query devolvió algo
-        if self.cursor.description:
-            results = self.cursor.fetchall()
-            return results
+            # Revisamos si el query devolvió algo
+            if self.cursor.description:
+                results = self.cursor.fetchall()
+                return results
+        except Exception as e:
+            self.connection.rollback()
+            raise
 
+    def execute_many(self, query, values):
+        try:
+            self.cursor.executemany(query, values)
+            self.connection.commit()
+
+        except Exception as e:
+            self.connection.rollback()
+            print(f"Database execution error: {e}")
+            raise
