@@ -1,0 +1,51 @@
+id,brand,model,manufacturing_year,status
+1,Volvo,940,1994,available
+2,Mitsubishi,Challenger,2001,available
+3,Plymouth,Fury,1964,damaged
+4,GMC,Sonoma,2002,available
+5,Audi,A8,2010,available
+6,Acura,TL,2008,available
+7,Mercedes-Benz,E-Class,1984,rented
+8,Volkswagen,Passat,2007,available
+9,Ford,Econoline E350,1996,maintenance
+10,Nissan,Murano,2012,available
+11,GMC,Yukon,2004,damaged
+12,Subaru,Loyale,1993,rented
+13,Lexus,LX,1997,available
+14,Ford,Mustang,2006,available
+15,Dodge,Ram Van 2500,1995,booked
+16,Audi,RS 4,2008,available
+17,Lincoln,Town Car,1990,rented
+18,Ford,Ranger,2001,available
+19,Infiniti,QX56,2008,available
+20,Volkswagen,Jetta,2012,available
+21,Nissan,350Z,2007,damaged
+22,Jaguar,XK Series,1997,maintenance
+23,Infiniti,I,1999,rented
+24,Chevrolet,Suburban 1500,1993,available
+25,Porsche,928,1991,damaged
+26,Chevrolet,Cobalt,2010,available
+27,Toyota,Tacoma,2004,available
+28,Volvo,S80,2011,available
+29,Chevrolet,Equinox,2011,available
+30,Toyota,Camry,2002,available
+31,Chevrolet,Suburban 2500,2001,maintenance
+32,Ford,Ranger,1988,rented
+33,Chevrolet,Silverado 1500,2010,available
+34,Honda,Accord,1996,available
+35,Eagle,Talon,1992,booked
+36,Dodge,Grand Caravan,2003,damaged
+37,Subaru,Loyale,1993,rented
+38,Acura,Integra,1993,available
+39,Jeep,Wrangler,2002,available
+40,Ford,Fusion,2007,available
+41,Lincoln,Navigator L,2010,available
+42,Volkswagen,Cabriolet,1992,damaged
+43,Ford,E250,2009,available
+44,Mercury,Capri,1986,rented
+45,Lotus,Elise,2010,available
+46,Audi,A6,2000,available
+47,Infiniti,M,2009,available
+48,Honda,CR-V,2012,available
+49,Saab,9000,1997,maintenance
+50,Land Rover,Range Rover,1999,damaged
