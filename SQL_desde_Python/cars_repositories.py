@@ -31,7 +31,7 @@ class CarRepository:
             "status": user_record[4]
         }
 
-    def _insert_cars_rows(self):
+    def insert_cars_rows(self):
         try:
             self.cars_data = self._load_csv_data()
             for i in range(len(self.cars_data)):
@@ -45,7 +45,7 @@ class CarRepository:
             print("Error inserting cars into the database: ", error)
             return False
         
-    def create_and_insert_cars_table(self):
+    def create_cars_table(self):
         try:
             self.db_manager.execute_query(
                 "CREATE TABLE lyfter_car_rental.cars (" \
@@ -55,8 +55,6 @@ class CarRepository:
                 "manufacturing_year INTEGER NOT NULL," \
                 "status VARCHAR(50) NOT NULL);", ())
             print("Cars table created successfully")
-
-            self._insert_cars_rows()
             return True
         except Exception as error:
             print("Error creating table: ", error)
@@ -131,40 +129,40 @@ class CarRepository:
             print("Error deleting a user from the database: ", error)
             return False
 
-    def create_table_fake_exercise(self):
-        try:
-            self.db_manager.execute_query(
-                "CREATE TABLE lyfter_car_rental.cars (" \
-                "id SERIAL PRIMARY KEY," \
-                "brand VARCHAR(100) NOT NULL," \
-                "model VARCHAR(100) NOT NULL," \
-                "manufacturing_year INTEGER NOT NULL," \
-                "status VARCHAR(50) NOT NULL);", ())
-            print("Cars table created successfully")
-
-            return True
-        except Exception as error:
-            print("Error creating table: ", error)
-            return False 
-        
-    def insert_cars_with_fake(self, cars):
-
+    def table_exists(self, table_name):
         query = """
-            INSERT INTO lyfter_car_rental.cars
-            (brand, model, manufacturing_year, status)
-            VALUES (%s, %s, %s, %s)
+            SELECT EXISTS (
+                SELECT 1
+                FROM information_schema.tables
+                WHERE table_schema = 'lyfter_car_rental'
+                AND table_name = %s
+            );
         """
+        result = self.db_manager.execute_query(query, (table_name,))
+        return result[0][0]
+    
+    def insert_cars_with_fake(self, cars):
+        try:
+            query = """
+                INSERT INTO lyfter_car_rental.cars
+                (brand, model, manufacturing_year, status)
+                VALUES (%s, %s, %s, %s)
+            """
 
-        values = [
-            (
-                car["brand"],
-                car["model"],
-                car["manufacturing_year"],
-                car["status"]
-            )
-            for car in cars
-        ]
-        self.db_manager.execute_many(query, values)
+            values = [
+                (
+                    car["brand"],
+                    car["model"],
+                    car["manufacturing_year"],
+                    car["status"]
+                )
+                for car in cars
+            ]
+            self.db_manager.execute_many(query, values)
+            print("Cars inserted successfully")
+        except Exception as error:
+                    print("Error inserting cars into the database: ", error)
+                    return False
 
     def get_existing_ids(self):
         car_ids = [

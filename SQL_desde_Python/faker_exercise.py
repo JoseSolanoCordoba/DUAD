@@ -1,21 +1,5 @@
 import random
 from faker import Faker
-from db import PgManager
-from users_repositories import UserRepository
-from cars_repositories import CarRepository
-from user_car_repositories import UserCarRepository
-
-#Trying to connect
-db_manager = PgManager(
-    db_name="postgres",
-    user="postgres",
-    password="postgres",
-    host="localhost"
-)
-
-users_repo = UserRepository(db_manager)
-cars_repo = CarRepository(db_manager)
-user_car_repo = UserCarRepository(db_manager, users_repo, cars_repo)
 
 fake = Faker()
 
@@ -83,16 +67,3 @@ def generate_rentals(user_ids, car_ids, quantity=None):
         rentals.append(rental)
     print("Fake rentals generated successfully")
     return rentals
-
-
-users = generate_users(200)
-users_repo.create_table_fake_exercise()
-users_repo.insert_users_with_fake(users)
-
-cars = generate_cars(100)
-cars_repo.create_table_fake_exercise()
-cars_repo.insert_cars_with_fake(cars)
-
-rentals = generate_rentals(users_repo.get_existing_ids(), cars_repo.get_existing_ids())
-user_car_repo.create_table_fake_exercise()
-user_car_repo.insert_rentals_with_fake(rentals)

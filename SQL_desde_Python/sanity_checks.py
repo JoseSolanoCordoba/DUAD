@@ -1,33 +1,28 @@
-from db import PgManager
-from users_repositories import UserRepository
-from cars_repositories import CarRepository
-from user_car_repositories import UserCarRepository
+def check_db_state(users_repo, cars_repo, user_car_repo):
+    try:
+        users_table = False
+        cars_table = False
+        user_car_table = False
 
-try:
-    #Trying to connect
-    db_manager = PgManager(
-        db_name="postgres",
-        user="postgres",
-        password="postgres",
-        host="localhost"
-    )
-    #Creating repo objects
-    users_repo = UserRepository(db_manager)
-    cars_repo = CarRepository(db_manager)
-    user_car_repo = UserCarRepository(db_manager, users_repo, cars_repo)
-    #Verifying if tables already exist
-    if not users_repo.create_and_insert_users_table():
-        print("Users Table already exists")
-    if not cars_repo.create_and_insert_cars_table():
-        print("Cars Table already exists")
-    if not user_car_repo.create_and_insert_user_car_table():
-        print("Rents Table already exists")
-
-    #Verifying existence of at least one car
-    if len(cars_repo.get_all()) >= 1:
-        print("DB OK. Sistema operativo con normalidad")
-    else:
-        raise Exception("DB ERROR. No hay autos disponibles")
-
-except Exception as e:
-    print(f"Error: {e}")
+        #Verifying if tables do exist
+        if users_repo.table_exists("users"):
+            print("Users table already exists")
+            users_table = True
+        if cars_repo.table_exists("cars"):
+            print("Cars table already exists")
+            cars_table = True
+        if user_car_repo.table_exists("usercar"):
+            print("user_car table already exists")
+            user_car_table = True
+        if users_table and cars_table and user_car_table:
+            #Verifying existence of at least one car
+            if len(cars_repo.get_by_state("available")) >= 1:
+                print("DB OK. Sistema operativo con normalidad")
+                return users_table, cars_table, user_car_table
+            else:
+                raise Exception("DB ERROR. No hay autos disponibles")
+        else:
+            return users_table, cars_table, user_car_table
+    except Exception as e:
+        print(f"Error: {e}")
+        exit()

@@ -33,7 +33,7 @@ class UserCarRepository:
             "rent_state": user_record[4]
         }
 
-    def _insert_users_cars_rows(self):
+    def insert_users_cars_rows(self):
         try:
             self.rental_data = self._load_csv_data()
             for i in range(len(self.rental_data)):
@@ -47,7 +47,7 @@ class UserCarRepository:
             print("Error inserting rental data into the database: ", error)
             return False
         
-    def create_and_insert_user_car_table(self):
+    def create_user_car_table(self):
         try:
             self.db_manager.execute_query(
                 "CREATE TABLE lyfter_car_rental.usercar (" \
@@ -59,8 +59,6 @@ class UserCarRepository:
                 "FOREIGN KEY (user_id) REFERENCES lyfter_car_rental.users(id)," \
                 "FOREIGN KEY (car_id) REFERENCES lyfter_car_rental.cars(id));", ())
             print("UserCar table created successfully")
-
-            self._insert_users_cars_rows()
             return True
         except Exception as error:
             print("Error creating table: ", error)
@@ -138,40 +136,37 @@ class UserCarRepository:
             print("Error deleting a user from the database: ", error)
             return False
 
-
-    def create_table_fake_exercise(self):
-        try:
-            self.db_manager.execute_query(
-                "CREATE TABLE lyfter_car_rental.usercar (" \
-                "id SERIAL PRIMARY KEY," \
-                "user_id INTEGER NOT NULL," \
-                "car_id INTEGER NOT NULL," \
-                "rent_date DATE NOT NULL DEFAULT CURRENT_DATE," \
-                "rent_state VARCHAR(30) NOT NULL," \
-                "FOREIGN KEY (user_id) REFERENCES lyfter_car_rental.users(id)," \
-                "FOREIGN KEY (car_id) REFERENCES lyfter_car_rental.cars(id));", ())
-            print("UserCar table created successfully")
-
-            return True
-        except Exception as error:
-            print("Error creating table: ", error)
-            return False 
-        
-    def insert_rentals_with_fake(self, rentals):
-
+    def table_exists(self, table_name):
         query = """
-            INSERT INTO lyfter_car_rental.usercar
-            (user_id, car_id, rent_date, rent_state)
-            VALUES (%s, %s, %s, %s)
+            SELECT EXISTS (
+                SELECT 1
+                FROM information_schema.tables
+                WHERE table_schema = 'lyfter_car_rental'
+                AND table_name = %s
+            );
         """
+        result = self.db_manager.execute_query(query, (table_name,))
+        return result[0][0]
+    
+    def insert_rentals_with_fake(self, rentals):
+        try:
+            query = """
+                INSERT INTO lyfter_car_rental.usercar
+                (user_id, car_id, rent_date, rent_state)
+                VALUES (%s, %s, %s, %s)
+            """
 
-        values = [
-            (
-                rental["user_id"],
-                rental["car_id"],
-                rental["rent_date"],
-                rental["rent_state"]
-            )
-            for rental in rentals
-        ]
-        self.db_manager.execute_many(query, values)
+            values = [
+                (
+                    rental["user_id"],
+                    rental["car_id"],
+                    rental["rent_date"],
+                    rental["rent_state"]
+                )
+                for rental in rentals
+            ]
+            self.db_manager.execute_many(query, values)
+            print("Rents inserted successfully")
+        except Exception as error:
+                    print("Error inserting rents into the database: ", error)
+                    return False
