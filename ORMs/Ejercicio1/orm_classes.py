@@ -18,7 +18,7 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(30))
     fullname: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     addresses: Mapped[List["Address"]] = relationship(back_populates="user", cascade="all, delete-orphan")
-    cars: Mapped[List["Car"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    cars: Mapped[List["Car"]] = relationship(back_populates="user")
     def __repr__(self) -> str:
         return f"User(id={self.id!r}, name={self.name!r}, fullname={self.fullname!r})"
 
@@ -90,7 +90,7 @@ class Car(Base):
     user_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"))
     user: Mapped[Optional["User"]] =relationship(back_populates="cars")
     def __repr__(self) -> str:
-        return f"Address(id={self.id!r}, brand={self.brand!r}, model={self.model!r}, year={self.year!r})"
+        return f"Car(id={self.id!r}, brand={self.brand!r}, model={self.model!r}, year={self.year!r})"
     
     # CREATE
     @classmethod

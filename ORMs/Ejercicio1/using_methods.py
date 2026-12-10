@@ -1,9 +1,12 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
-from orm_classes import User, Address, Car
+from orm_classes import Base, User, Address, Car
 
 DB_URI = 'postgresql://postgres:postgres@localhost:5432/postgres'
 engine = create_engine(DB_URI, echo=True)
+
+# Check and create missing tables
+Base.metadata.create_all(engine)
 
 with Session(engine) as session:
 
