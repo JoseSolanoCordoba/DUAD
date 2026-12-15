@@ -32,7 +32,7 @@ def seed_database():
                 user = User(
                     name=fake.name(),
                     fullname=fake.name()
-                )
+                    )                
 
                 # Generate addresses
                 for _ in range(random.randint(1, 3)):
@@ -69,7 +69,6 @@ def seed_database():
                 session.add(car)
 
     print("Seed completed successfully!")
-
 
 if __name__ == "__main__":
     seed_database()

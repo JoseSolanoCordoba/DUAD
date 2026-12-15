@@ -20,7 +20,7 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(30))
     fullname: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     addresses: Mapped[List["Address"]] = relationship(back_populates="user", cascade="all, delete-orphan")
-    cars: Mapped[List["Car"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    cars: Mapped[List["Car"]] = relationship(back_populates="user")
     def __repr__(self) -> str:
         return f"User(id={self.id!r}, name={self.name!r}, fullname={self.fullname!r})"
 
@@ -114,10 +114,13 @@ class Address(Base):
         return session.scalars(select(Address)).all()
 
     @staticmethod
-    def get_all(session):
-        return session.scalars(
-            select(Address).where(Address.address.contains("Street"))
-        ).all()
+    def get_by_substring(session, substring):
+        if isinstance(substring, str):
+            return session.scalars(
+                select(Address).where(Address.address.contains(substring))
+            ).all()
+        else:
+            print("Enter the indicated substring to look for")
     
 class Car(Base):
     __tablename__ = "cars"
